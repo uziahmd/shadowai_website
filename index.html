@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shadow AI — Turn expert work into reusable AI skills</title>
+  <meta name="description" content="Your experts already know the work. Shadow watches once, then anyone on the team can run it — with audit trails, approval gates, and human checkpoints built in." />
+  <link rel="icon" type="image/png" href="uploads/icon-mark-charcoal.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cloud-white: #F8FAFC;
+      --shadow-black: #111318;
+      --text-charcoal: #1C2430;
+      --signal-blue: #2F80FF;
+      --soft-mist: #EEF2F6;
+      --pale-slate: #D9E1EA;
+      --deep-graphite: #242B36;
+      --muted-shadow: #5D6878;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cloud-white);
+      color: var(--text-charcoal);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    a { transition: opacity 0.2s; color: inherit; }
+    a:hover { opacity: 0.75; }
+    button { transition: opacity 0.2s; font: inherit; }
+    button:hover { opacity: 0.88; }
+    ::selection { background: var(--signal-blue); color: #fff; }
+    img { display: block; }
+
+    /* ─── Fade-in ─── */
+    [data-fadein] {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 700ms ease-out, transform 700ms ease-out;
+    }
+    [data-fadein].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-fadein] { opacity: 1; transform: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ─── Nav ─── */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--pale-slate);
+    }
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo img:first-child { object-fit: contain; height: 35px; width: 35px; }
+    .nav-logo img:last-child { height: 22px; object-fit: contain; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-charcoal);
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+    .nav-cta {
+      background: var(--signal-blue);
+      color: #fff !important;
+      padding: 9px 20px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      line-height: 1;
+      opacity: 1 !important;
+    }
+
+    /* ─── Sections ─── */
+    section { scroll-margin-top: 80px; }
+    .section-inner { max-width: 1200px; margin: 0 auto; padding: 120px 32px; }
+    .section-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      color: var(--muted-shadow);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin: 0;
+    }
+    .section-title {
+      font-family: 'Proxima Nova', 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 40px;
+      color: var(--text-charcoal);
+      margin-top: 16px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      background: var(--cloud-white);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 140px 32px 100px;
+      position: relative;
+    }
+    .hero h1 {
+      font-family: 'Proxima Nova', 'DM Sans', sans-serif;
+      font-weight: 700;
+      font-size: 54px;
+      line-height: 1.1;
+      color: var(--text-charcoal);
+      letter-spacing: -0.03em;
+      max-width: 680px;
+      text-wrap: pretty;
+    }
+    .hero-sub {
+      font-size: 19px;
+      line-height: 1.65;
+      color: var(--muted-shadow);
+      margin-top: 28px;
+      max-width: 540px;
+      text-wrap: pretty;
+    }
+    .hero-ctas {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--signal-blue);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-text {
+      color: var(--text-charcoal);
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-text-arrow { font-size: 20px; }
+    .hero-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      color: var(--muted-shadow);
+      margin-top: 32px;
+      letter-spacing: 0.04em;
+    }
+    .hero-figure {
+      position: absolute;
+      right: 0;
+      bottom: 40px;
+      width: 420px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    /* ─── Problem ─── */
+    .problem {
+      border-top: 1px solid var(--pale-slate);
+      background: var(--cloud-white);
+      position: relative;
+    }
+    .problem .section-inner { position: relative; }
+    .problem .section-title {
+      max-width: 520px;
+      margin-bottom: 56px;
+    }
+    .problem-cards {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .problem-card {
+      flex: 1 1 280px;
+      min-width: 240px;
+      padding: 36px 32px;
+      background: var(--soft-mist);
+      border-radius: 8px;
+    }
+    .problem-card h3 {
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--text-charcoal);
+      margin: 0 0 12px;
+    }
+    .problem-card p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--muted-shadow);
+      margin: 0;
+    }
+    .problem-figure {
+      position: absolute;
+      right: 32px;
+      top: 80px;
+      width: 220px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* ─── Solution ─── */
+    .solution { background: var(--deep-graphite); }
+    .solution .section-title {
+      color: var(--cloud-white);
+      margin-bottom: 20px;
+    }
+    .solution-sub {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--pale-slate);
+      max-width: 480px;
+      margin-bottom: 64px;
+    }
+    .solution-figures {
+      display: flex;
+      gap: 80px;
+      margin-bottom: 72px;
+      color: var(--cloud-white);
+      flex-wrap: wrap;
+    }
+    .solution-figures > div { width: 130px; }
+    .solution-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+    .solution-step {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
+    .solution-step-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--muted-shadow);
+      white-space: nowrap;
+      padding-top: 5px;
+    }
+    .solution-step h3 {
+      font-weight: 600;
+      font-size: 22px;
+      color: var(--cloud-white);
+      margin: 0 0 8px;
+    }
+    .solution-step p {
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--pale-slate);
+      margin: 0;
+      max-width: 500px;
+    }
+
+    /* ─── Product ─── */
+    .product {
+      border-top: 1px solid var(--pale-slate);
+      background: var(--cloud-white);
+    }
+    .product .section-title {
+      max-width: 480px;
+      margin-bottom: 24px;
+    }
+    .product-figure {
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 56px;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 32px;
+    }
+    .product-cell h3 {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-charcoal);
+      margin: 0 0 8px;
+      letter-spacing: 0.02em;
+    }
+    .product-cell p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted-shadow);
+      margin: 0;
+    }
+
+    /* ─── Team ─── */
+    .team {
+      border-top: 1px solid var(--pale-slate);
+      background: var(--cloud-white);
+    }
+    .team .section-title { margin-bottom: 56px; }
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      max-width: 800px;
+    }
+    .team-bio h3 {
+      font-weight: 600;
+      font-size: 22px;
+      color: var(--text-charcoal);
+      margin: 0 0 4px;
+    }
+    .team-bio .role {
+      font-size: 14px;
+      color: var(--muted-shadow);
+      margin: 0 0 20px;
+      font-weight: 500;
+    }
+    .team-bio ul {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-charcoal);
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .team-figure {
+      width: 340px;
+      max-width: 100%;
+      opacity: 0.75;
+      margin-top: 56px;
+    }
+
+    /* ─── Waitlist ─── */
+    .waitlist {
+      border-top: 1px solid var(--pale-slate);
+      background: var(--cloud-white);
+    }
+    .waitlist .section-title { margin-bottom: 16px; }
+    .waitlist-sub {
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--muted-shadow);
+      max-width: 420px;
+      margin-bottom: 40px;
+    }
+    .waitlist-form {
+      display: flex;
+      gap: 12px;
+      max-width: 420px;
+    }
+    .waitlist-form input {
+      flex: 1;
+      padding: 14px 18px;
+      border: 1px solid var(--pale-slate);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      background: var(--soft-mist);
+      color: var(--text-charcoal);
+    }
+    .waitlist-form input:focus { border-color: var(--signal-blue); }
+    .waitlist-form button {
+      background: var(--signal-blue);
+      color: #fff;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .waitlist-confirm {
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      color: var(--text-charcoal);
+    }
+
+    /* ─── Footer ─── */
+    .footer { background: var(--shadow-black); }
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 56px 32px 40px;
+    }
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 48px;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .footer-logo img:first-child { height: 28px; width: 28px; object-fit: contain; }
+    .footer-logo img:last-child { height: 18px; object-fit: contain; filter: invert(1) brightness(2); }
+    .footer-links {
+      display: flex;
+      gap: 28px;
+      font-size: 13px;
+      color: var(--muted-shadow);
+    }
+    .footer-links a {
+      color: var(--muted-shadow);
+      text-decoration: none;
+    }
+    .footer-copy {
+      font-size: 12px;
+      color: var(--muted-shadow);
+      margin-top: 24px;
+      opacity: 0.6;
+    }
+
+    /* ─── Mobile ─── */
+    @media (max-width: 768px) {
+      .nav-inner { padding-left: 20px; padding-right: 20px; }
+      .nav-links { gap: 18px; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      .section-inner { padding-left: 20px; padding-right: 20px; }
+      .hero-inner { padding: 100px 20px 80px; }
+      .hero h1 { font-size: 34px; }
+      .section-title { font-size: 28px; }
+      .hero-figure {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: 100%;
+        max-width: 360px;
+        margin-top: 48px;
+      }
+      .problem-figure { display: none; }
+      .solution-figures { gap: 32px; }
+      .team-grid { grid-template-columns: 1fr; gap: 40px; }
+      .team-figure { width: 100%; }
+      .footer-inner { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="nav-logo" aria-label="Shadow AI home">
+        <img src="uploads/icon-mark-charcoal.png" alt="" />
+        <img src="uploads/2.png" alt="Shadow AI" />
+      </a>
+      <div class="nav-links">
+        <a href="#problem">Problem</a>
+        <a href="#solution">How it works</a>
+        <a href="#product">Product</a>
+        <a href="#team">Team</a>
+        <a href="#waitlist" class="nav-cta">Join waitlist</a>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section id="top" class="hero">
+      <div class="hero-inner">
+        <h1 data-fadein>The easiest way for companies to turn expert employees into reusable skills.</h1>
+        <p class="hero-sub" data-fadein data-fadein-delay="100">
+          Your experts already know the work. Shadow watches once, then anyone on the team can run it — with audit trails, approval gates, and human checkpoints built in.
+        </p>
+        <div class="hero-ctas" data-fadein data-fadein-delay="200">
+          <a href="#waitlist" class="btn-primary">Join the waitlist</a>
+          <a href="#solution" class="btn-text">See how it works <span class="btn-text-arrow">→</span></a>
+        </div>
+        <div class="hero-meta" data-fadein data-fadein-delay="300">closed beta — Q3 2026</div>
+        <div class="hero-figure" data-figure="hero" data-fadein data-fadein-delay="400" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="problem" class="problem">
+      <div class="section-inner">
+        <p class="section-eyebrow">01 — Problem</p>
+        <h2 class="section-title">Critical work is trapped inside people's heads</h2>
+        <div class="problem-cards">
+          <div class="problem-card" data-fadein data-fadein-delay="0">
+            <h3>Tribal knowledge</h3>
+            <p>The expert leaves, the knowledge leaves with them. New hires take months to ramp.</p>
+          </div>
+          <div class="problem-card" data-fadein data-fadein-delay="120">
+            <h3>Stale SOPs</h3>
+            <p>Documentation goes out of date the moment it's written. Nobody maintains it.</p>
+          </div>
+          <div class="problem-card" data-fadein data-fadein-delay="240">
+            <h3>RPA is broken</h3>
+            <p>Months of implementation, six figures per workflow. Too slow, too expensive.</p>
+          </div>
+        </div>
+        <div class="problem-figure" data-figure="problem" data-fadein aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="solution" class="solution">
+      <div class="section-inner">
+        <p class="section-eyebrow">02 — How it works</p>
+        <h2 class="section-title">Show Shadow how the work is done.</h2>
+        <p class="solution-sub">Employees demonstrate. Shadow learns. The company owns the skill forever.</p>
+
+        <div class="solution-figures" data-fadein>
+          <div data-figure="record" aria-hidden="true"></div>
+          <div data-figure="review" aria-hidden="true"></div>
+          <div data-figure="replay" aria-hidden="true"></div>
+        </div>
+
+        <div class="solution-steps">
+          <div class="solution-step" data-fadein data-fadein-delay="0">
+            <span class="solution-step-num">1 ·</span>
+            <div>
+              <h3>Record</h3>
+              <p>An employee performs a real task across browser, desktop, and internal tools. Shadow watches every step.</p>
+            </div>
+          </div>
+          <div class="solution-step" data-fadein data-fadein-delay="100">
+            <span class="solution-step-num">2 ·</span>
+            <div>
+              <h3>Review</h3>
+              <p>Shadow converts the demonstration into a structured Skill with rules, validations, and approval gates.</p>
+            </div>
+          </div>
+          <div class="solution-step" data-fadein data-fadein-delay="200">
+            <span class="solution-step-num">3 ·</span>
+            <div>
+              <h3>Replay</h3>
+              <p>Anyone can run the Skill — with full logs, audit trails, and human checkpoints where they matter.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product" class="product">
+      <div class="section-inner">
+        <p class="section-eyebrow">03 — Product</p>
+        <h2 class="section-title">One demonstration becomes an entire capability.</h2>
+        <div class="product-figure" data-figure="product" data-fadein aria-hidden="true"></div>
+        <div class="product-grid">
+          <div class="product-cell" data-fadein data-fadein-delay="0">
+            <h3>Capture</h3>
+            <p>Watch real work across any tool — browser, desktop, APIs.</p>
+          </div>
+          <div class="product-cell" data-fadein data-fadein-delay="80">
+            <h3>Extract</h3>
+            <p>Automatically decompose tasks into structured, repeatable steps.</p>
+          </div>
+          <div class="product-cell" data-fadein data-fadein-delay="160">
+            <h3>Review</h3>
+            <p>Add human approval gates, validations, and exception rules.</p>
+          </div>
+          <div class="product-cell" data-fadein data-fadein-delay="240">
+            <h3>Run</h3>
+            <p>Execute Skills with full audit trails and live monitoring.</p>
+          </div>
+          <div class="product-cell" data-fadein data-fadein-delay="320">
+            <h3>Library</h3>
+            <p>Searchable skill library that the whole company can access.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" class="team">
+      <div class="section-inner">
+        <p class="section-eyebrow">04 — Team</p>
+        <h2 class="section-title">Two KAIST researchers, two years of collaboration</h2>
+        <div class="team-grid">
+          <div class="team-bio" data-fadein data-fadein-delay="0">
+            <h3>Uzair Ahmed</h3>
+            <p class="role">Co-founder &amp; CEO</p>
+            <ul>
+              <li>— KAIST — B.S. CS + Business Tech Management</li>
+              <li>— Co-author, IMWUT/UbiComp 2024</li>
+              <li>— Shipped 70B-class RAG system; 3× throughput</li>
+            </ul>
+          </div>
+          <div class="team-bio" data-fadein data-fadein-delay="120">
+            <h3>Quang-Minh Nguyen</h3>
+            <p class="role">Co-founder &amp; CTO</p>
+            <ul>
+              <li>— KAIST — M.S. Data Science</li>
+              <li>— Author, ACL Findings 2025 — LLM stance detection</li>
+              <li>— AI interpretability &amp; safety (EACL 2026, EMNLP 2025)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="team-figure" data-figure="team" data-fadein aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section id="waitlist" class="waitlist">
+      <div class="section-inner">
+        <p class="section-eyebrow">05 — Join</p>
+        <div data-fadein>
+          <h2 class="section-title">Closed beta — Q3 2026.</h2>
+          <p class="waitlist-sub">Be the first team to put your tribal knowledge on rails.</p>
+        </div>
+        <form class="waitlist-form" data-fadein data-fadein-delay="100" id="waitlist-form" novalidate>
+          <input type="email" id="waitlist-email" placeholder="you@company.com" autocomplete="email" required />
+          <button type="submit">Request access</button>
+        </form>
+        <p class="waitlist-confirm" id="waitlist-confirm" hidden>Got it — we'll be in touch.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <a href="#top" class="footer-logo" aria-label="Shadow AI home">
+          <img src="uploads/Gemini_Generated_Image_gbob0qgbob0qgbob-removebg-preview-29946c5f.png" alt="" />
+          <img src="uploads/2.png" alt="Shadow AI" />
+        </a>
+        <div class="footer-links">
+          <a href="#">Privacy</a>
+          <a href="#">Terms</a>
+          <a href="mailto:support@theshadowai.com">support@theshadowai.com</a>
+        </div>
+      </div>
+      <div data-figure="footer" aria-hidden="true"></div>
+      <p class="footer-copy">© 2026 Shadow AI. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    /* ─── Brand figures (SVG, hand-traced from icon mark) ─── */
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function brandPerson(x, y, scale, color) {
+      const s = scale;
+      const sw = (2.8 * s).toFixed(3);
+      const n = (v) => (+v).toFixed(3);
+      return `<g transform="translate(${x}, ${y})" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="0" cy="${n(-58 * s)}" r="${n(6 * s)}" />
+        <line x1="0" y1="${n(-51.5 * s)}" x2="0" y2="${n(-47 * s)}" />
+        <path d="M 0 ${n(-47 * s)} L ${n(-10 * s)} ${n(-43 * s)} L ${n(-12 * s)} ${n(-24 * s)}" />
+        <path d="M 0 ${n(-47 * s)} L ${n(10 * s)} ${n(-43 * s)} L ${n(12 * s)} ${n(-24 * s)}" />
+        <path d="M ${n(-8 * s)} ${n(-42 * s)} Q ${n(-7 * s)} ${n(-30 * s)} ${n(-5 * s)} ${n(-18 * s)}" />
+        <path d="M ${n(8 * s)} ${n(-42 * s)} Q ${n(7 * s)} ${n(-30 * s)} ${n(5 * s)} ${n(-18 * s)}" />
+        <path d="M ${n(-5 * s)} ${n(-18 * s)} L ${n(5 * s)} ${n(-18 * s)}" />
+        <path d="M ${n(-4 * s)} ${n(-18 * s)} L ${n(-7 * s)} 0" />
+        <path d="M ${n(4 * s)} ${n(-18 * s)} L ${n(7 * s)} 0" />
+        <path d="M ${n(-7 * s)} 0 L ${n(-11 * s)} ${n(2 * s)}" />
+        <path d="M ${n(7 * s)} 0 L ${n(11 * s)} ${n(2 * s)}" />
+      </g>`;
+    }
+
+    function feetLines(x, y, targetX, targetY, scale, color, opacity) {
+      const spread = 11 * scale;
+      const s = scale;
+      return `<g opacity="${opacity}">
+        <line x1="${x - spread}" y1="${y + 2 * s}" x2="${targetX}" y2="${targetY}" stroke="${color}" stroke-width="1.4" />
+        <line x1="${x + spread}" y1="${y + 2 * s}" x2="${targetX}" y2="${targetY + 2}" stroke="${color}" stroke-width="1.4" />
+      </g>`;
+    }
+
+    function shadowBlade(x, y, length, angle, color, bgColor, opacity, thickness) {
+      const t = thickness;
+      return `<g opacity="${opacity}" transform="rotate(${angle} ${x} ${y})">
+        <path d="
+          M ${x} ${y}
+          L ${x + length * 0.35} ${y - 5 * t}
+          L ${x + length * 0.55} ${y - 8 * t}
+          Q ${x + length * 0.7} ${y - 10 * t} ${x + length * 0.8} ${y - 9 * t}
+          L ${x + length * 0.88} ${y - 8 * t}
+          L ${x + length * 0.93} ${y - 9.5 * t}
+          L ${x + length} ${y - 8.5 * t}
+          L ${x + length * 0.95} ${y - 6 * t}
+          L ${x + length * 0.88} ${y - 6.5 * t}
+          L ${x + length * 0.8} ${y - 5.5 * t}
+          Q ${x + length * 0.7} ${y - 2 * t} ${x + length * 0.55} ${y - 0.5 * t}
+          L ${x + length * 0.35} ${y + 1 * t}
+          L ${x} ${y + 2 * t}
+          Z" fill="${color}" />
+        <line x1="${x + length * 0.22}" y1="${y + 0.5 * t}" x2="${x + length * 0.5}" y2="${y - 5 * t}" stroke="${bgColor}" stroke-width="1.2" opacity="0.4" />
+        <line x1="${x + length * 0.54}" y1="${y - 3 * t}" x2="${x + length * 0.74}" y2="${y - 8 * t}" stroke="${bgColor}" stroke-width="1" opacity="0.3" />
+      </g>`;
+    }
+
+    function svg(viewBox, inner, extraStyle = '') {
+      return `<svg viewBox="${viewBox}" fill="none" aria-hidden="true" style="width:100%;height:auto;display:block;${extraStyle}">${inner}</svg>`;
+    }
+
+    const figures = {
+      // Hero — shadow as full gray figure hunched at desk
+      hero() {
+        const shadowColor = '#8A92A0';
+        return svg('0 0 520 130', `
+          ${brandPerson(48, 108, 1.1, '#1C2430')}
+          <path d="M 37 110 Q 100 105 170 108" stroke="${shadowColor}" stroke-width="2" fill="none" opacity="0.5" />
+          <path d="M 59 110 Q 110 107 175 112" stroke="${shadowColor}" stroke-width="2" fill="none" opacity="0.5" />
+          <g fill="${shadowColor}" opacity="0.65">
+            <circle cx="280" cy="52" r="10" />
+            <path d="M 274 60 Q 268 65 258 72 Q 248 80 240 88 Q 235 92 230 98 L 220 108 Q 215 112 210 115 L 195 118 Q 185 119 178 116 L 175 112 Q 178 106 185 100 Q 195 90 210 82 Q 225 74 240 68 Q 255 62 268 58 L 274 60 Z" />
+            <path d="M 270 63 Q 285 68 300 74 Q 310 78 316 80 L 320 78 Q 314 74 305 70 Q 290 64 276 60 Z" />
+            <path d="M 262 68 Q 275 75 290 80 Q 300 84 308 84 L 308 80 Q 300 78 290 76 Q 275 71 265 66 Z" />
+            <path d="M 195 118 Q 188 120 182 118 Q 178 115 175 112 Q 172 108 170 108 L 175 112 Z" />
+          </g>
+          <g stroke="${shadowColor}" fill="none" opacity="0.55">
+            <line x1="290" y1="84" x2="410" y2="84" stroke-width="3" />
+            <line x1="300" y1="84" x2="298" y2="118" stroke-width="2" />
+            <line x1="400" y1="84" x2="398" y2="118" stroke-width="2" />
+          </g>
+          <g opacity="0.5">
+            <rect x="350" y="56" width="40" height="28" rx="2" stroke="${shadowColor}" stroke-width="2" fill="none" />
+            <line x1="370" y1="84" x2="370" y2="78" stroke="${shadowColor}" stroke-width="2" />
+            <line x1="356" y1="64" x2="382" y2="64" stroke="${shadowColor}" stroke-width="1.2" opacity="0.4" />
+            <line x1="356" y1="69" x2="378" y2="69" stroke="${shadowColor}" stroke-width="1.2" opacity="0.35" />
+            <line x1="356" y1="74" x2="374" y2="74" stroke="${shadowColor}" stroke-width="1.2" opacity="0.3" />
+          </g>
+          <rect x="310" y="80" width="30" height="4" rx="1" fill="${shadowColor}" opacity="0.35" />
+          <g fill="${shadowColor}">
+            <rect x="415" y="70" width="24" height="3" rx="1.5" opacity="0.3" />
+            <rect x="415" y="76" width="18" height="2.5" rx="1" opacity="0.22" />
+            <rect x="444" y="69" width="18" height="3" rx="1.5" opacity="0.22" />
+            <rect x="438" y="75" width="22" height="2.5" rx="1" opacity="0.16" />
+            <rect x="466" y="68.5" width="14" height="2.5" rx="1" opacity="0.14" />
+            <rect x="464" y="74" width="18" height="2" rx="1" opacity="0.1" />
+            <rect x="484" y="68" width="12" height="2" rx="1" opacity="0.08" />
+            <rect x="486" y="73.5" width="14" height="1.5" rx="0.75" opacity="0.05" />
+            <rect x="500" y="67.5" width="10" height="1.5" rx="0.75" opacity="0.04" />
+          </g>
+        `);
+      },
+
+      // Problem — shadow fades out mid-stretch
+      problem() {
+        return svg('0 0 320 90', `
+          ${brandPerson(34, 76, 0.88, '#1C2430')}
+          ${feetLines(34, 76, 72, 72, 0.88, '#1C2430', 0.6)}
+          <g fill="#1C2430">
+            <path d="M 72 72 L 110 69 L 130 67.5 L 130 72.5 L 110 73 L 72 74 Z" opacity="0.7" />
+            <path d="M 134 67 L 160 65.5 L 160 69 L 134 70 Z" opacity="0.5" />
+            <path d="M 165 65 L 188 64 L 188 66.5 L 165 67.5 Z" opacity="0.35" />
+            <rect x="194" y="63.5" width="12" height="2.5" rx="1" opacity="0.25" />
+            <rect x="210" y="63" width="10" height="2" rx="1" opacity="0.18" />
+            <rect x="224" y="62.5" width="8" height="1.8" rx="0.9" opacity="0.12" />
+            <rect x="236" y="62" width="6" height="1.5" rx="0.75" opacity="0.08" />
+            <rect x="246" y="61.5" width="5" height="1.2" rx="0.6" opacity="0.05" />
+            <rect x="255" y="61" width="4" height="1" rx="0.5" opacity="0.03" />
+            <circle cx="264" cy="61" r="1" opacity="0.025" />
+            <circle cx="270" cy="60.8" r="0.7" opacity="0.015" />
+          </g>
+        `);
+      },
+
+      // Record — shadow shaped like a watching eye
+      record() {
+        return svg('0 0 160 95', `
+          ${brandPerson(26, 78, 0.78, 'currentColor')}
+          ${feetLines(26, 78, 56, 74, 0.78, 'currentColor', 0.5)}
+          <path d="M 56 74 L 80 71 L 80 75 L 56 76 Z" fill="currentColor" opacity="0.5" />
+          <g opacity="0.5">
+            <path d="M 84 73 Q 100 62 118 73 Q 100 84 84 73 Z" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="101" cy="73" r="4.5" fill="currentColor" fill-opacity="0.5" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="101" cy="73" r="1.5" fill="currentColor" />
+          </g>
+          <circle cx="124" cy="65" r="3" fill="currentColor" opacity="0.5" />
+          <circle cx="124" cy="65" r="5" stroke="currentColor" stroke-width="1" fill="none" opacity="0.2" />
+        `);
+      },
+
+      // Review — shadow holds a checkmark
+      review() {
+        return svg('0 0 160 95', `
+          ${brandPerson(26, 78, 0.78, 'currentColor')}
+          ${feetLines(26, 78, 56, 74, 0.78, 'currentColor', 0.5)}
+          <path d="M 56 74 L 82 71 L 82 75 L 56 76 Z" fill="currentColor" opacity="0.5" />
+          <path d="M 88 76 L 99 87 L 125 60" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.5" />
+        `);
+      },
+
+      // Replay — shadow splits into 3 identical running figures
+      replay() {
+        const runner = (tx, ty, op) => `<g transform="translate(${tx}, ${ty})" opacity="${op}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <circle cx="0" cy="-12" r="3" />
+          <line x1="0" y1="-9" x2="3" y2="0" />
+          <path d="M 3 0 L 9 4 L 12 0" />
+          <path d="M 3 0 L -2 5 L -5 3" />
+          <path d="M 1 -6 L 7 -3" />
+          <path d="M 1 -6 L -4 -3" />
+        </g>`;
+        return svg('0 0 160 95', `
+          ${brandPerson(26, 78, 0.78, 'currentColor')}
+          ${feetLines(26, 78, 56, 74, 0.78, 'currentColor', 0.5)}
+          <path d="M 56 74 L 78 72 L 78 75.5 L 56 76 Z" fill="currentColor" opacity="0.5" />
+          ${runner(92, 68, 0.5)}
+          ${runner(108, 72, 0.4)}
+          ${runner(124, 76, 0.3)}
+        `);
+      },
+
+      // Team — two figures, shadows merge into one blade
+      team() {
+        return svg('0 0 400 100', `
+          ${brandPerson(42, 86, 1.05, '#1C2430')}
+          ${brandPerson(82, 86, 0.97, '#1C2430')}
+          <line x1="32" y1="88" x2="105" y2="80" stroke="#1C2430" stroke-width="1.4" opacity="0.5" />
+          <line x1="52" y1="88" x2="105" y2="82" stroke="#1C2430" stroke-width="1.4" opacity="0.5" />
+          <line x1="73" y1="88" x2="105" y2="81" stroke="#1C2430" stroke-width="1.4" opacity="0.5" />
+          <line x1="91" y1="88" x2="105" y2="82.5" stroke="#1C2430" stroke-width="1.4" opacity="0.5" />
+          ${shadowBlade(105, 80, 260, 0, '#1C2430', '#F8FAFC', 0.6, 0.85)}
+        `);
+      },
+
+      // Product — shadow splits into 5 streams
+      product() {
+        return svg('0 0 460 110', `
+          ${brandPerson(38, 80, 0.92, '#1C2430')}
+          ${feetLines(38, 80, 80, 76, 0.92, '#1C2430', 0.6)}
+          <path d="M 80 76 L 115 74 L 115 79 L 80 78 Z" fill="#1C2430" opacity="0.55" />
+          <g fill="#1C2430">
+            <path d="M 115 74 L 380 58 L 380 60.5 L 115 76 Z" opacity="0.38" />
+            <path d="M 115 75.5 L 400 66 L 400 68.5 L 115 77 Z" opacity="0.34" />
+            <path d="M 115 76.5 L 420 75 L 420 77.5 L 115 78 Z" opacity="0.45" />
+            <path d="M 115 77.5 L 400 86 L 400 88.5 L 115 79 Z" opacity="0.32" />
+            <path d="M 115 78.5 L 380 94 L 380 96.5 L 115 79.5 Z" opacity="0.28" />
+          </g>
+          <g font-family="'DM Mono', monospace" font-size="8" fill="#1C2430" opacity="0.4">
+            <text x="385" y="60">Capture</text>
+            <text x="405" y="68">Extract</text>
+            <text x="424" y="77">Review</text>
+            <text x="405" y="88.5">Run</text>
+            <text x="385" y="97">Library</text>
+          </g>
+        `);
+      },
+
+      // Footer — shadow becomes the horizon line
+      footer() {
+        return `<svg viewBox="0 0 1000 75" fill="none" aria-hidden="true" preserveAspectRatio="xMinYMid meet" style="width:100%;height:auto;display:block;">
+          ${brandPerson(40, 58, 0.68, '#F8FAFC')}
+          <line x1="32" y1="59.5" x2="65" y2="57" stroke="#F8FAFC" stroke-width="1" opacity="0.2" />
+          <line x1="48" y1="59.5" x2="65" y2="58" stroke="#F8FAFC" stroke-width="1" opacity="0.2" />
+          <path d="M 65 57 L 100 55.5 Q 120 55 140 55 L 140 57 Q 120 57 100 57.5 L 65 58 Z" fill="#F8FAFC" opacity="0.18" />
+          <line x1="140" y1="56" x2="990" y2="56" stroke="#F8FAFC" stroke-width="1.2" opacity="0.12" />
+          <line x1="160" y1="57.5" x2="980" y2="57.5" stroke="#F8FAFC" stroke-width="0.6" opacity="0.06" />
+        </svg>`;
+      }
+    };
+
+    /* ─── Mount figures ─── */
+    document.querySelectorAll('[data-figure]').forEach((el) => {
+      const name = el.getAttribute('data-figure');
+      if (figures[name]) el.innerHTML = figures[name]();
+    });
+
+    /* ─── Fade-in observer ─── */
+    const fadeEls = document.querySelectorAll('[data-fadein]');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const delay = parseInt(el.getAttribute('data-fadein-delay') || '0', 10);
+          el.style.transitionDelay = delay + 'ms';
+          el.classList.add('is-visible');
+          io.unobserve(el);
+        });
+      }, { threshold: 0.12 });
+      fadeEls.forEach((el) => io.observe(el));
+    } else {
+      fadeEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    /* ─── Waitlist form ─── */
+    const form = document.getElementById('waitlist-form');
+    const confirm = document.getElementById('waitlist-confirm');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('waitlist-email').value.trim();
+      if (!email) return;
+      window.location.href = 'mailto:support@theshadowai.com?subject=Waitlist signup&body=' + encodeURIComponent(email);
+      form.hidden = true;
+      confirm.hidden = false;
+    });
+  </script>
+</body>
+</html>

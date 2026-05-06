@@ -1,0 +1,15 @@
+# Claude Design handoff bundle — kept locally for reference only
+_design/
+
+# Build artifacts
+shadow-website-deploy.zip
+*.zip
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
